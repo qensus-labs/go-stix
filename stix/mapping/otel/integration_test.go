@@ -60,10 +60,22 @@ func TestCollectorLogRecordToSTIX(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if builder.Count() < 3 {
+	// ipv4-addr + ipv6-addr + domain-name + url + process + observed-data = 6
+	if builder.Count() != 6 {
 		t.Fatalf(
-			"expected at least 3 STIX objects, got %d",
+			"expected 6 STIX objects, got %d",
 			builder.Count(),
 		)
+	}
+
+	foundProcess := false
+	for _, obj := range builder.Bundle().Objects {
+		if obj.GetType() == stix.TypeProcess {
+			foundProcess = true
+			break
+		}
+	}
+	if !foundProcess {
+		t.Fatal("expected process SCO in bundle, got none")
 	}
 }
